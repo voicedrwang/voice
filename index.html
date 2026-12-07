@@ -4,75 +4,100 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>亞東嗓音中心｜嗓音追蹤</title>
+<link rel="icon" href="logo.jpg">
+<meta name="theme-color" content="#ffffff">
 <style>
   :root{
-    --brand:#0f5c7a; --brand-2:#e8f2f6; --ink:#1d2a30; --muted:#5d6d75;
-    --line:#d7e1e5; --ok:#2e7d4f; --warn:#b26a00; --err:#b3261e; --bg:#f6f9fa;
+    --green:#34a382; --green-d:#1f7a5f; --green-t:#eaf6f1;
+    --orange:#eda56b; --orange-d:#b9652a; --orange-t:#fdf1e6;
+    --ink:#24312e; --muted:#66746f; --line:#e4e9e6; --bg:#f7f5f0;
+    --ok:#1f7a5f; --warn:#b9652a; --err:#b3261e;
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
-    font-size:18px;line-height:1.6;-webkit-text-size-adjust:100%}
-  header{background:var(--brand);color:#fff;padding:18px 20px 14px;position:sticky;top:0;z-index:5}
-  header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.5px}
-  header .sub{font-size:14px;opacity:.85}
-  .progress{display:flex;gap:6px;margin-top:10px}
-  .progress span{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}
-  .progress span.on{background:#fff}
-  main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
-  h2{font-size:21px;margin:0 0 6px;color:var(--brand)}
-  .step-tag{display:inline-block;font-size:13px;color:var(--brand);background:var(--brand-2);
-    padding:2px 10px;border-radius:20px;margin-bottom:8px;font-weight:600}
+    font-size:18px;line-height:1.65;-webkit-text-size-adjust:100%}
+  header{background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 14px rgba(31,122,95,.08)}
+  .brand{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:12px 18px 10px}
+  .brand img{height:58px;width:auto;display:block}
+  .brand .divider{width:1px;align-self:stretch;margin:6px 0;background:var(--line)}
+  .brand .t1{font-size:13px;color:var(--muted);letter-spacing:.5px}
+  .brand .t2{font-size:22px;font-weight:800;color:var(--green-d);letter-spacing:2px;line-height:1.3}
+  .progress{display:flex;gap:5px;max-width:640px;margin:0 auto;padding:0 18px 12px}
+  .progress span{flex:1;height:5px;border-radius:3px;background:#edf0ee;transition:background .3s}
+  .progress span.on{background:var(--green)}
+  .progress span.cur{background:var(--orange)}
+  main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+  .card{background:#fff;border-radius:20px;padding:22px 20px;margin-bottom:16px;
+    box-shadow:0 1px 2px rgba(36,49,46,.04),0 8px 24px rgba(36,49,46,.06)}
+  h2{font-size:22px;margin:2px 0 8px;color:var(--green-d)}
+  .step-tag{display:inline-block;font-size:13px;color:var(--orange-d);background:var(--orange-t);
+    padding:3px 12px;border-radius:20px;margin-bottom:6px;font-weight:700;letter-spacing:.5px}
   p{margin:8px 0}
-  ul.tips{padding-left:22px;margin:10px 0}
-  ul.tips li{margin:4px 0}
-  label.field{display:block;margin:14px 0 4px;font-weight:600}
-  input[type=text],input[type=date]{width:100%;font-size:18px;padding:12px;border:1px solid var(--line);
-    border-radius:10px;background:#fff;color:var(--ink)}
+  b{color:var(--green-d)}
+  ul.tips{list-style:none;padding:0;margin:12px 0}
+  ul.tips li{position:relative;padding-left:22px;margin:6px 0}
+  ul.tips li::before{content:"";position:absolute;left:4px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+  label.field{display:block;margin:16px 0 6px;font-weight:700}
+  input[type=text]{width:100%;font-size:26px;letter-spacing:10px;text-align:center;font-variant-numeric:tabular-nums;padding:12px 16px;border:2px solid var(--line);
+    border-radius:14px;background:#fff;color:var(--ink);transition:border-color .2s}
+  input[type=text]::placeholder{color:#c9d1cd}
+  input[type=text]:focus{outline:none;border-color:var(--green)}
   .hint{font-size:14px;color:var(--muted)}
-  .check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:16px}
-  .check input{width:22px;height:22px;margin-top:3px;flex:none}
-  .btn{display:block;width:100%;font-size:19px;font-weight:700;padding:15px;border:none;border-radius:12px;
-    cursor:pointer;margin-top:14px;background:var(--brand);color:#fff}
-  .btn:disabled{opacity:.4;cursor:not-allowed}
-  .btn.ghost{background:#fff;color:var(--brand);border:2px solid var(--brand)}
-  .btn.rec{background:#c62828}
-  .btn.stop{background:#37474f}
-  .passage{font-size:22px;line-height:1.9;background:var(--brand-2);border-radius:12px;padding:16px 18px;
-    margin:12px 0;letter-spacing:.5px}
-  .recbox{text-align:center;margin-top:10px}
-  .timer{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
-  .meter{height:14px;background:#eceff1;border-radius:7px;overflow:hidden}
-  .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#43a047,#fbc02d 75%,#e53935);
+  .check{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:16px;
+    background:var(--green-t);border-radius:12px;padding:12px}
+  .check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--green)}
+  .btn{display:block;width:100%;font-size:19px;font-weight:700;padding:15px;border:none;border-radius:14px;
+    cursor:pointer;margin-top:16px;background:var(--green);color:#fff;letter-spacing:1px;
+    box-shadow:0 4px 12px rgba(52,163,130,.25);transition:transform .1s,opacity .2s}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+  .btn.ghost{background:#fff;color:var(--green-d);border:2px solid var(--green);box-shadow:none}
+  .btn.rec{background:var(--orange);box-shadow:0 4px 12px rgba(237,165,107,.35)}
+  .btn.stop{background:#2f3b38;box-shadow:none}
+  .passage{font-size:22px;line-height:1.95;background:var(--green-t);border-left:5px solid var(--green);
+    border-radius:12px;padding:16px 18px;margin:12px 0;letter-spacing:.5px}
+  .recbox{text-align:center;margin-top:12px;padding:16px;border-radius:16px;background:#fbfaf7;border:1px dashed var(--line)}
+  .timer{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0 8px;color:var(--green-d)}
+  .meter{height:12px;background:#edf0ee;border-radius:6px;overflow:hidden}
+  .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--orange));
     transition:width .05s linear}
-  .status{font-size:15px;color:var(--muted);min-height:24px;margin-top:6px}
+  .status{font-size:15px;color:var(--muted);min-height:24px;margin-top:8px}
   .status.ok{color:var(--ok)} .status.warn{color:var(--warn)} .status.err{color:var(--err)}
   audio{width:100%;margin-top:12px}
-  .q{border-top:1px solid var(--line);padding:14px 0}
+  .q{border-top:1px solid var(--line);padding:16px 0}
   .q:first-of-type{border-top:none}
-  .q .qt{font-weight:600;margin-bottom:8px}
+  .q .qt{font-weight:700;margin-bottom:10px}
   .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
   .scale label{display:flex;flex-direction:column;align-items:center;justify-content:center;
-    border:1.5px solid var(--line);border-radius:10px;padding:8px 2px;font-size:14px;cursor:pointer;
-    text-align:center;min-height:64px;user-select:none}
-  .scale label b{font-size:18px}
+    border:1.5px solid var(--line);border-radius:12px;padding:8px 2px;font-size:13px;cursor:pointer;
+    text-align:center;min-height:64px;user-select:none;background:#fff;transition:all .15s}
+  .scale label b{font-size:19px;color:inherit}
   .scale input{display:none}
-  .scale input:checked + label{background:var(--brand);border-color:var(--brand);color:#fff}
-  .legend{font-size:14px;color:var(--muted);margin-bottom:6px}
+  .scale input:checked + label{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 10px rgba(52,163,130,.3)}
+  .legend{font-size:14px;color:var(--orange-d);background:var(--orange-t);border-radius:10px;padding:6px 10px;margin:8px 0}
   .hidden{display:none!important}
   .done{text-align:center}
-  .done .big{font-size:56px;color:var(--ok)}
-  .bar{height:10px;background:#eceff1;border-radius:5px;overflow:hidden;margin-top:12px}
-  .bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
-  .notice{background:#fff8e1;border:1px solid #ffe082;border-radius:12px;padding:14px;font-size:16px}
-  footer{text-align:center;font-size:13px;color:var(--muted);margin-top:20px}
+  .done .big{width:84px;height:84px;margin:8px auto 10px;border-radius:50%;background:var(--green);color:#fff;
+    font-size:46px;line-height:84px;box-shadow:0 6px 18px rgba(52,163,130,.35)}
+  .bar{height:10px;background:#edf0ee;border-radius:5px;overflow:hidden;margin-top:14px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--orange));transition:width .3s}
+  .notice{background:var(--orange-t);border:1px solid #f5cfae;border-radius:14px;padding:14px;font-size:16px;margin-bottom:16px}
+  footer{text-align:center;font-size:13px;color:var(--muted);margin-top:24px;line-height:1.8}
+  footer a{color:var(--green-d);text-decoration:none}
+  @media (max-width:380px){ .brand img{height:48px} .brand .t2{font-size:19px} }
 </style>
 </head>
 <body>
 <header>
-  <h1>亞東嗓音中心｜嗓音追蹤</h1>
-  <div class="sub" id="subTitle">聲音紀錄</div>
+  <div class="brand">
+    <img src="logo.jpg" alt="Dr. Voice 王棨德醫師嗓音團隊">
+    <div class="divider"></div>
+    <div>
+      <div class="t1">亞東嗓音中心｜嗓音追蹤</div>
+      <div class="t2" id="subTitle">聲音紀錄</div>
+    </div>
+  </div>
   <div class="progress" id="progress"><span></span><span></span><span></span><span></span><span></span></div>
 </header>
 
@@ -87,9 +112,7 @@
     <h2>基本資料</h2>
     <p>請在<b>安靜環境</b>中依序完成兩段錄音與問卷。整個流程約需 5 分鐘。</p>
     <label class="field" for="chartNo">手機號碼後四碼 *</label>
-    <input type="text" id="chartNo" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="例如 5678">
-    <label class="field" for="pname">姓名 *</label>
-    <input type="text" id="pname" autocomplete="name" placeholder="請輸入姓名">
+    <input type="text" id="chartNo" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000">
     <label class="check">
       <input type="checkbox" id="consent">
       <span>我同意將本次錄音及問卷資料提供亞東醫院嗓音中心，作為醫療追蹤使用。</span>
@@ -148,7 +171,7 @@
     </div>
   </section>
 
-  <footer>亞東紀念醫院 嗓音中心</footer>
+  <footer>亞東紀念醫院 嗓音中心<br>Dr. Voice 王棨德醫師嗓音團隊 · <a href="https://www.voicedoctor.tw" target="_blank" rel="noopener">voicedoctor.tw</a></footer>
 </main>
 
 <script>
@@ -195,15 +218,15 @@ if (!canRecord) $('#unsupported').classList.remove('hidden');
 function showStep(n){
   state.step = n;
   document.querySelectorAll('.step').forEach(s => s.classList.toggle('hidden', +s.dataset.step !== n));
-  document.querySelectorAll('#progress span').forEach((s,i) => s.classList.toggle('on', i <= n));
+  document.querySelectorAll('#progress span').forEach((s,i) => { s.classList.toggle('on', i < n); s.classList.toggle('cur', i === n); });
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
 function checkInfo(){
   $('#chartNo').value = $('#chartNo').value.replace(/\D/g, '').slice(0, 4);
-  $('#startBtn').disabled = !(/^\d{4}$/.test($('#chartNo').value) && $('#pname').value.trim() && $('#consent').checked && canRecord);
+  $('#startBtn').disabled = !(/^\d{4}$/.test($('#chartNo').value) && $('#consent').checked && canRecord);
 }
-['#chartNo','#pname','#consent'].forEach(s => $(s).addEventListener('input', checkInfo));
+['#chartNo','#consent'].forEach(s => $(s).addEventListener('input', checkInfo));
 checkInfo();
 $('#startBtn').onclick = () => showStep(1);
 document.querySelectorAll('[data-next]').forEach(b => b.onclick = () => showStep(state.step + 1));
@@ -364,7 +387,7 @@ async function submitAll(){
       setUp(pct, '上傳錄音 ' + task + '…');
       const r = state.rec[task];
       const res = await post({
-        action: 'audio', submissionId: state.submissionId, chartNo, task, name: $('#pname').value.trim(),
+        action: 'audio', submissionId: state.submissionId, chartNo, task,
         fileName: state.submissionId + '_' + TASKS[task].label + '.wav',
         mimeType: 'audio/wav', data: await blobToBase64(r.blob)
       });
@@ -374,7 +397,6 @@ async function submitAll(){
     setUp(90, '送出問卷…');
     await post({
       action: 'form', submissionId: state.submissionId, chartNo,
-      name: $('#pname').value.trim(),
       vhi: state.vhi,
       audio: ['A','B'].reduce((o,t) => (o[t] = {
         fileId: state.uploaded[t].fileId, url: state.uploaded[t].url,
