@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>亞東嗓音中心｜嗓音追蹤</title>
+<style>
+  :root{
+    --brand:#0f5c7a; --brand-2:#e8f2f6; --ink:#1d2a30; --muted:#5d6d75;
+    --line:#d7e1e5; --ok:#2e7d4f; --warn:#b26a00; --err:#b3261e; --bg:#f6f9fa;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    font-size:18px;line-height:1.6;-webkit-text-size-adjust:100%}
+  header{background:var(--brand);color:#fff;padding:18px 20px 14px;position:sticky;top:0;z-index:5}
+  header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.5px}
+  header .sub{font-size:14px;opacity:.85}
+  .progress{display:flex;gap:6px;margin-top:10px}
+  .progress span{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}
+  .progress span.on{background:#fff}
+  main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+  h2{font-size:21px;margin:0 0 6px;color:var(--brand)}
+  .step-tag{display:inline-block;font-size:13px;color:var(--brand);background:var(--brand-2);
+    padding:2px 10px;border-radius:20px;margin-bottom:8px;font-weight:600}
+  p{margin:8px 0}
+  ul.tips{padding-left:22px;margin:10px 0}
+  ul.tips li{margin:4px 0}
+  label.field{display:block;margin:14px 0 4px;font-weight:600}
+  input[type=text],input[type=date]{width:100%;font-size:18px;padding:12px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--ink)}
+  .hint{font-size:14px;color:var(--muted)}
+  .check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:16px}
+  .check input{width:22px;height:22px;margin-top:3px;flex:none}
+  .btn{display:block;width:100%;font-size:19px;font-weight:700;padding:15px;border:none;border-radius:12px;
+    cursor:pointer;margin-top:14px;background:var(--brand);color:#fff}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--brand);border:2px solid var(--brand)}
+  .btn.rec{background:#c62828}
+  .btn.stop{background:#37474f}
+  .passage{font-size:22px;line-height:1.9;background:var(--brand-2);border-radius:12px;padding:16px 18px;
+    margin:12px 0;letter-spacing:.5px}
+  .recbox{text-align:center;margin-top:10px}
+  .timer{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
+  .meter{height:14px;background:#eceff1;border-radius:7px;overflow:hidden}
+  .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#43a047,#fbc02d 75%,#e53935);
+    transition:width .05s linear}
+  .status{font-size:15px;color:var(--muted);min-height:24px;margin-top:6px}
+  .status.ok{color:var(--ok)} .status.warn{color:var(--warn)} .status.err{color:var(--err)}
+  audio{width:100%;margin-top:12px}
+  .q{border-top:1px solid var(--line);padding:14px 0}
+  .q:first-of-type{border-top:none}
+  .q .qt{font-weight:600;margin-bottom:8px}
+  .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .scale label{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:1.5px solid var(--line);border-radius:10px;padding:8px 2px;font-size:14px;cursor:pointer;
+    text-align:center;min-height:64px;user-select:none}
+  .scale label b{font-size:18px}
+  .scale input{display:none}
+  .scale input:checked + label{background:var(--brand);border-color:var(--brand);color:#fff}
+  .legend{font-size:14px;color:var(--muted);margin-bottom:6px}
+  .hidden{display:none!important}
+  .done{text-align:center}
+  .done .big{font-size:56px;color:var(--ok)}
+  .bar{height:10px;background:#eceff1;border-radius:5px;overflow:hidden;margin-top:12px}
+  .bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+  .notice{background:#fff8e1;border:1px solid #ffe082;border-radius:12px;padding:14px;font-size:16px}
+  footer{text-align:center;font-size:13px;color:var(--muted);margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>亞東嗓音中心｜嗓音追蹤</h1>
+  <div class="sub" id="subTitle">術後聲音居家紀錄</div>
+  <div class="progress" id="progress"><span></span><span></span><span></span><span></span><span></span></div>
+</header>
+
+<main>
+  <div class="notice hidden" id="unsupported">
+    此瀏覽器無法使用麥克風錄音。<br>
+    請點右上角選單，選擇「<b>以預設瀏覽器開啟</b>」（Safari 或 Chrome）後再試一次。
+  </div>
+
+  <section class="card step" data-step="0">
+    <span class="step-tag">開始前</span>
+    <h2>基本資料</h2>
+    <p>全程約 5 分鐘，請在<b>安靜的室內</b>進行（關閉電視、冷氣風扇等聲音）。</p>
+    <label class="field" for="chartNo">病歷號碼 *</label>
+    <input type="text" id="chartNo" inputmode="numeric" autocomplete="off" placeholder="請輸入病歷號碼">
+    <label class="field" for="pname">姓名 *</label>
+    <input type="text" id="pname" autocomplete="name" placeholder="請輸入姓名">
+    <label class="field" for="surgDate">手術日期（若知道請填寫）</label>
+    <input type="date" id="surgDate">
+    <label class="check">
+      <input type="checkbox" id="consent">
+      <span>我同意將本次錄音及問卷資料提供亞東醫院嗓音中心，作為醫療追蹤使用。</span>
+    </label>
+    <button class="btn" id="startBtn" disabled>開始</button>
+  </section>
+
+  <section class="card step hidden" data-step="1">
+    <span class="step-tag">錄音 1 / 2</span>
+    <h2>A．平穩「阿」最久</h2>
+    <p>深吸一口飽氣，用<b>平穩、舒適</b>的音量持續發「阿」，直到沒氣為止。</p>
+    <ul class="tips">
+      <li>手機距離嘴巴約 <b>10–15 公分</b></li>
+      <li>按下「開始錄音」後再吸氣發聲</li>
+      <li>沒氣後按「停止」</li>
+    </ul>
+    <div class="recbox" data-task="A"></div>
+    <button class="btn" data-next disabled>下一步</button>
+  </section>
+
+  <section class="card step hidden" data-step="2">
+    <span class="step-tag">錄音 2 / 2</span>
+    <h2>B．短文朗讀</h2>
+    <p>請用<b>平常說話</b>的音量與速度，朗讀下面這段文字：</p>
+    <div class="passage">我聽到有人敲門，懶懶的說了一聲，請進來。門開了，我看到一個年輕人，瘦長的身體，明亮的眼睛，還有一張誠懇的臉。看他臉上的表情，以及嚴重的態度，真像有什麼事情需要我幫助。</div>
+    <ul class="tips"><li>手機距離嘴巴約 <b>10–15 公分</b></li></ul>
+    <div class="recbox" data-task="B"></div>
+    <button class="btn" data-next disabled>下一步</button>
+  </section>
+
+  <section class="card step hidden" data-step="3">
+    <span class="step-tag">問卷</span>
+    <h2>10項嗓音障礙指標（VHI-10）</h2>
+    <p class="hint">請您依據個人<b>「現在」</b>的狀況勾選。</p>
+    <div class="legend">0 從來沒有　1 很少　2 有時候　3 經常　4 總是如此</div>
+    <div id="vhi"></div>
+    <button class="btn" id="submitBtn" disabled>送出</button>
+  </section>
+
+  <section class="card step hidden" data-step="4">
+    <div class="done" id="uploading">
+      <h2>資料上傳中…</h2>
+      <p>請勿關閉此頁面</p>
+      <div class="bar"><i id="upBar"></i></div>
+      <div class="status" id="upStatus"></div>
+      <button class="btn hidden" id="retryBtn">重新上傳</button>
+    </div>
+    <div class="done hidden" id="finished">
+      <div class="big">✓</div>
+      <h2>已完成，謝謝您！</h2>
+      <p>您的錄音與問卷已送達亞東嗓音中心。</p>
+      <p class="hint" id="receipt"></p>
+    </div>
+  </section>
+
+  <footer>亞東紀念醫院 嗓音中心</footer>
+</main>
+
+<script>
+const GAS_URL   = 'https://script.google.com/macros/s/AKfycbyIFBG1CmwZBtKvLKzV9fNDBrE9pQe4VfX1Tk-HpRFhcPl6wqq32iruqwKweoIBOgTsSA/exec';
+const API_TOKEN = 'FEMH-VOICE-2026';
+
+const TASKS = {
+  A: { label: 'A_sustained_a', minSec: 2,  maxSec: 60 },
+  B: { label: 'B_reading',     minSec: 8,  maxSec: 120 }
+};
+
+const VHI_ITEMS = [
+  '我的嗓音很難讓人聽清楚',
+  '在吵雜室內，別人很難聽懂我說什麼',
+  '嗓音問題限制了我的個人與社交活動',
+  '嗓音問題使我無法與人順利交談',
+  '發出聲音或是說話讓我覺得很吃力',
+  '我無法預測什麼時候嗓音會清楚',
+  '我的嗓音問題讓我很困擾',
+  '我的嗓音問題使我覺得有障礙',
+  '別人常問『你的聲音怎麼了』',
+  '我的聲音問題影響了我的收入'
+];
+const SCALE = ['從來沒有','很少','有時候','經常','總是如此'];
+
+(function(){
+  const ua = navigator.userAgent || '';
+  const url = new URL(location.href);
+  if (window.top === window && /\bLine\//i.test(ua) && !url.searchParams.has('openExternalBrowser')) {
+    url.searchParams.set('openExternalBrowser', '1');
+    location.replace(url.toString());
+  }
+})();
+
+const state = { step: 0, rec: {}, vhi: Array(10).fill(null), submissionId: null, uploaded: {} };
+const $ = s => document.querySelector(s);
+
+const qs = new URLSearchParams(location.search);
+if (qs.get('id')) $('#chartNo').value = qs.get('id');
+const IN_GAS = !!(window.google && google.script && google.script.run);
+if (IN_GAS && google.script.url) google.script.url.getLocation(loc => {
+  if (loc.parameter && loc.parameter.id && !$('#chartNo').value) { $('#chartNo').value = loc.parameter.id; checkInfo(); }
+});
+
+const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia &&
+                    (window.AudioContext || window.webkitAudioContext));
+if (!canRecord) $('#unsupported').classList.remove('hidden');
+
+function showStep(n){
+  state.step = n;
+  document.querySelectorAll('.step').forEach(s => s.classList.toggle('hidden', +s.dataset.step !== n));
+  document.querySelectorAll('#progress span').forEach((s,i) => s.classList.toggle('on', i <= n));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function checkInfo(){
+  $('#startBtn').disabled = !($('#chartNo').value.trim() && $('#pname').value.trim() && $('#consent').checked && canRecord);
+}
+['#chartNo','#pname','#consent'].forEach(s => $(s).addEventListener('input', checkInfo));
+checkInfo();
+$('#startBtn').onclick = () => showStep(1);
+document.querySelectorAll('[data-next]').forEach(b => b.onclick = () => showStep(state.step + 1));
+
+let audioCtx = null, mediaStream = null;
+
+async function ensureMic(){
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') await audioCtx.resume();
+  if (!mediaStream || mediaStream.getAudioTracks().every(t => t.readyState === 'ended')) {
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
+  }
+}
+
+function buildRecorder(box){
+  const task = box.dataset.task, cfg = TASKS[task];
+  box.innerHTML =
+    '<div class="timer">0.0<span style="font-size:20px"> 秒</span></div>' +
+    '<div class="meter"><i></i></div>' +
+    '<div class="status">準備好後，按下開始錄音</div>' +
+    '<button class="btn rec">● 開始錄音</button>' +
+    '<audio controls class="hidden"></audio>';
+  const timerEl = box.querySelector('.timer'), meterEl = box.querySelector('.meter i'),
+        statusEl = box.querySelector('.status'), btn = box.querySelector('.btn'),
+        audioEl = box.querySelector('audio'), nextBtn = box.parentElement.querySelector('[data-next]');
+  let recording = false, chunks = [], node, src, t0, tick, autoStop;
+
+  function setStatus(msg, cls){ statusEl.textContent = msg; statusEl.className = 'status ' + (cls||''); }
+
+  async function start(){
+    try { await ensureMic(); }
+    catch(e){
+      setStatus('無法使用麥克風，請在瀏覽器設定中允許麥克風權限後重新整理頁面。', 'err'); return;
+    }
+    chunks = []; recording = true;
+    src = audioCtx.createMediaStreamSource(mediaStream);
+    node = audioCtx.createScriptProcessor(4096, 1, 1);
+    node.onaudioprocess = ev => {
+      if (!recording) return;
+      const d = ev.inputBuffer.getChannelData(0);
+      chunks.push(new Float32Array(d));
+      let sum = 0; for (let i = 0; i < d.length; i++) sum += d[i]*d[i];
+      meterEl.style.width = Math.min(100, Math.sqrt(sum/d.length) * 400) + '%';
+    };
+    src.connect(node); node.connect(audioCtx.destination);
+    t0 = performance.now();
+    tick = setInterval(() => {
+      timerEl.firstChild.nodeValue = ((performance.now()-t0)/1000).toFixed(1);
+    }, 100);
+    autoStop = setTimeout(stop, cfg.maxSec * 1000);
+    btn.textContent = '■ 停止'; btn.className = 'btn stop';
+    audioEl.classList.add('hidden'); nextBtn.disabled = true;
+    setStatus('錄音中…', '');
+  }
+
+  function stop(){
+    if (!recording) return;
+    recording = false; clearInterval(tick); clearTimeout(autoStop);
+    try { src.disconnect(); node.disconnect(); } catch(e){}
+    meterEl.style.width = '0';
+    const sr = audioCtx.sampleRate;
+    const len = chunks.reduce((a,c) => a + c.length, 0);
+    const pcm = new Float32Array(len); let o = 0;
+    chunks.forEach(c => { pcm.set(c, o); o += c.length; });
+    const dur = len / sr;
+    timerEl.firstChild.nodeValue = dur.toFixed(1);
+
+    let peak = 0, clip = 0;
+    for (let i = 0; i < len; i++){ const a = Math.abs(pcm[i]); if (a > peak) peak = a; if (a > 0.99) clip++; }
+    const flags = [];
+    btn.textContent = '↻ 重新錄音'; btn.className = 'btn ghost';
+
+    if (dur < cfg.minSec){ setStatus('錄音太短（' + dur.toFixed(1) + ' 秒），請重新錄音。', 'err'); return; }
+    if (clip / len > 0.001) flags.push('clipping');
+    if (peak < 0.03) flags.push('low_level');
+
+    const blob = encodeWav(pcm, sr);
+    state.rec[task] = { blob, duration: +dur.toFixed(2), sampleRate: sr, flags };
+    audioEl.src = URL.createObjectURL(blob); audioEl.classList.remove('hidden');
+    nextBtn.disabled = false;
+
+    if (flags.includes('clipping')) setStatus('聲音有點太大聲，建議手機稍微拿遠一點重錄。（仍可直接下一步）', 'warn');
+    else if (flags.includes('low_level')) setStatus('聲音偏小，建議手機靠近一點重錄。（仍可直接下一步）', 'warn');
+    else setStatus('錄音完成（' + dur.toFixed(1) + ' 秒），可按播放確認。', 'ok');
+  }
+
+  btn.onclick = () => recording ? stop() : start();
+}
+document.querySelectorAll('.recbox').forEach(buildRecorder);
+
+function encodeWav(f32, sr){
+  const buf = new ArrayBuffer(44 + f32.length * 2), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  w(0,'RIFF'); v.setUint32(4, 36 + f32.length*2, true); w(8,'WAVE');
+  w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  w(36,'data'); v.setUint32(40, f32.length*2, true);
+  for (let i = 0, o = 44; i < f32.length; i++, o += 2){
+    const s = Math.max(-1, Math.min(1, f32[i]));
+    v.setInt16(o, s < 0 ? s*0x8000 : s*0x7FFF, true);
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+$('#vhi').innerHTML = VHI_ITEMS.map((q, i) =>
+  '<div class="q"><div class="qt">' + (i+1) + '. ' + q + '</div><div class="scale">' +
+  SCALE.map((s, v) =>
+    '<input type="radio" name="q' + i + '" id="q' + i + '_' + v + '" value="' + v + '">' +
+    '<label for="q' + i + '_' + v + '"><b>' + v + '</b>' + s + '</label>').join('') +
+  '</div></div>').join('');
+$('#vhi').addEventListener('change', e => {
+  const m = e.target.name.match(/^q(\d+)$/);
+  if (m) state.vhi[+m[1]] = +e.target.value;
+  $('#submitBtn').disabled = state.vhi.some(v => v === null);
+});
+
+function blobToBase64(blob){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1]);
+    r.onerror = rej; r.readAsDataURL(blob);
+  });
+}
+async function post(payload){
+  payload = Object.assign({ token: API_TOKEN }, payload);
+  if (IN_GAS) {
+    const j = await new Promise((res, rej) => google.script.run
+      .withSuccessHandler(res).withFailureHandler(e => rej(new Error(e && e.message || e)))
+      .handle(JSON.stringify(payload)));
+    if (!j.ok) throw new Error(j.error || '伺服器錯誤');
+    return j;
+  }
+  const resp = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const j = await resp.json();
+  if (!j.ok) throw new Error(j.error || '伺服器錯誤');
+  return j;
+}
+function setUp(pct, msg, cls){
+  $('#upBar').style.width = pct + '%';
+  $('#upStatus').textContent = msg || ''; $('#upStatus').className = 'status ' + (cls||'');
+}
+
+async function submitAll(){
+  $('#retryBtn').classList.add('hidden');
+  const chartNo = $('#chartNo').value.trim();
+  if (!state.submissionId)
+    state.submissionId = chartNo + '_' + new Date().toISOString().replace(/[-:T]/g,'').slice(0,14);
+  try {
+    let pct = 5;
+    for (const task of ['A','B']){
+      if (state.uploaded[task]) continue;
+      setUp(pct, '上傳錄音 ' + task + '…');
+      const r = state.rec[task];
+      const res = await post({
+        action: 'audio', submissionId: state.submissionId, chartNo, task,
+        fileName: state.submissionId + '_' + TASKS[task].label + '.wav',
+        mimeType: 'audio/wav', data: await blobToBase64(r.blob)
+      });
+      state.uploaded[task] = res;
+      pct += 40;
+    }
+    setUp(90, '送出問卷…');
+    await post({
+      action: 'form', submissionId: state.submissionId, chartNo,
+      name: $('#pname').value.trim(), surgeryDate: $('#surgDate').value || '',
+      vhi: state.vhi,
+      audio: ['A','B'].reduce((o,t) => (o[t] = {
+        fileId: state.uploaded[t].fileId, url: state.uploaded[t].url,
+        duration: state.rec[t].duration, sampleRate: state.rec[t].sampleRate, flags: state.rec[t].flags
+      }, o), {}),
+      folderUrl: state.uploaded.A.folderUrl,
+      userAgent: navigator.userAgent
+    });
+    setUp(100, '');
+    $('#uploading').classList.add('hidden'); $('#finished').classList.remove('hidden');
+    $('#receipt').textContent = '收件編號：' + state.submissionId;
+  } catch(e){
+    setUp(0, '上傳失敗：' + e.message + '。請確認網路連線後按「重新上傳」。', 'err');
+    $('#retryBtn').classList.remove('hidden');
+  }
+}
+$('#submitBtn').onclick = () => { showStep(4); submitAll(); };
+$('#retryBtn').onclick = submitAll;
+
+window.addEventListener('beforeunload', e => {
+  if (state.step > 0 && state.step < 4 || ($('#finished').classList.contains('hidden') && state.step === 4)) {
+    e.preventDefault(); e.returnValue = '';
+  }
+});
+</script>
+</body>
+</html>
