@@ -72,7 +72,7 @@
 <body>
 <header>
   <h1>亞東嗓音中心｜嗓音追蹤</h1>
-  <div class="sub" id="subTitle">術後聲音居家紀錄</div>
+  <div class="sub" id="subTitle">聲音紀錄</div>
   <div class="progress" id="progress"><span></span><span></span><span></span><span></span><span></span></div>
 </header>
 
@@ -85,13 +85,11 @@
   <section class="card step" data-step="0">
     <span class="step-tag">開始前</span>
     <h2>基本資料</h2>
-    <p>全程約 5 分鐘，請在<b>安靜的室內</b>進行（關閉電視、冷氣風扇等聲音）。</p>
-    <label class="field" for="chartNo">病歷號碼 *</label>
-    <input type="text" id="chartNo" inputmode="numeric" autocomplete="off" placeholder="請輸入病歷號碼">
+    <p>請在<b>安靜環境</b>中依序完成兩段錄音與問卷。整個流程約需 5 分鐘。</p>
+    <label class="field" for="chartNo">手機號碼後四碼 *</label>
+    <input type="text" id="chartNo" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="例如 5678">
     <label class="field" for="pname">姓名 *</label>
     <input type="text" id="pname" autocomplete="name" placeholder="請輸入姓名">
-    <label class="field" for="surgDate">手術日期（若知道請填寫）</label>
-    <input type="date" id="surgDate">
     <label class="check">
       <input type="checkbox" id="consent">
       <span>我同意將本次錄音及問卷資料提供亞東醫院嗓音中心，作為醫療追蹤使用。</span>
@@ -116,8 +114,11 @@
     <span class="step-tag">錄音 2 / 2</span>
     <h2>B．短文朗讀</h2>
     <p>請用<b>平常說話</b>的音量與速度，朗讀下面這段文字：</p>
-    <div class="passage">我聽到有人敲門，懶懶的說了一聲，請進來。門開了，我看到一個年輕人，瘦長的身體，明亮的眼睛，還有一張誠懇的臉。看他臉上的表情，以及嚴重的態度，真像有什麼事情需要我幫助。</div>
-    <ul class="tips"><li>手機距離嘴巴約 <b>10–15 公分</b></li></ul>
+    <div class="passage">我聽到有人敲門，懶懶的說了一聲，請進來。<br>門開了，我看到一個年輕人，瘦長的身體，明亮的眼睛，還有一張誠懇的臉。看他臉上的表情，以及嚴肅的態度，真像有什麼事情要我幫助。</div>
+    <ul class="tips">
+      <li>手機距離嘴巴約 <b>5–10 公分</b></li>
+      <li>讀錯時可停下錄音，重新錄音</li>
+    </ul>
     <div class="recbox" data-task="B"></div>
     <button class="btn" data-next disabled>下一步</button>
   </section>
@@ -185,12 +186,7 @@ const SCALE = ['從來沒有','很少','有時候','經常','總是如此'];
 const state = { step: 0, rec: {}, vhi: Array(10).fill(null), submissionId: null, uploaded: {} };
 const $ = s => document.querySelector(s);
 
-const qs = new URLSearchParams(location.search);
-if (qs.get('id')) $('#chartNo').value = qs.get('id');
 const IN_GAS = !!(window.google && google.script && google.script.run);
-if (IN_GAS && google.script.url) google.script.url.getLocation(loc => {
-  if (loc.parameter && loc.parameter.id && !$('#chartNo').value) { $('#chartNo').value = loc.parameter.id; checkInfo(); }
-});
 
 const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia &&
                     (window.AudioContext || window.webkitAudioContext));
@@ -204,7 +200,8 @@ function showStep(n){
 }
 
 function checkInfo(){
-  $('#startBtn').disabled = !($('#chartNo').value.trim() && $('#pname').value.trim() && $('#consent').checked && canRecord);
+  $('#chartNo').value = $('#chartNo').value.replace(/\D/g, '').slice(0, 4);
+  $('#startBtn').disabled = !(/^\d{4}$/.test($('#chartNo').value) && $('#pname').value.trim() && $('#consent').checked && canRecord);
 }
 ['#chartNo','#pname','#consent'].forEach(s => $(s).addEventListener('input', checkInfo));
 checkInfo();
@@ -367,7 +364,7 @@ async function submitAll(){
       setUp(pct, '上傳錄音 ' + task + '…');
       const r = state.rec[task];
       const res = await post({
-        action: 'audio', submissionId: state.submissionId, chartNo, task,
+        action: 'audio', submissionId: state.submissionId, chartNo, task, name: $('#pname').value.trim(),
         fileName: state.submissionId + '_' + TASKS[task].label + '.wav',
         mimeType: 'audio/wav', data: await blobToBase64(r.blob)
       });
@@ -377,7 +374,7 @@ async function submitAll(){
     setUp(90, '送出問卷…');
     await post({
       action: 'form', submissionId: state.submissionId, chartNo,
-      name: $('#pname').value.trim(), surgeryDate: $('#surgDate').value || '',
+      name: $('#pname').value.trim(),
       vhi: state.vhi,
       audio: ['A','B'].reduce((o,t) => (o[t] = {
         fileId: state.uploaded[t].fileId, url: state.uploaded[t].url,
