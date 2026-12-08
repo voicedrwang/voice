@@ -75,6 +75,21 @@
   .scale label b{font-size:19px;color:inherit}
   .scale input{display:none}
   .scale input:checked + label{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 10px rgba(52,163,130,.3)}
+  .vas-q{font-weight:700;margin:6px 0 2px}
+  .vas{position:relative;display:grid;grid-template-columns:repeat(11,1fr);margin:18px 0 6px}
+  .vas::before{content:"";position:absolute;left:calc(100%/22);right:calc(100%/22);top:50%;height:3px;
+    background:linear-gradient(90deg,#e7b089,#e4e9e6 50%,#8fcdb7);border-radius:2px;transform:translateY(-50%)}
+  .vas input{display:none}
+  .vas label{position:relative;z-index:1;justify-self:center;width:calc(100% - 3px);max-width:32px;aspect-ratio:1;border-radius:50%;
+    border:2px solid #c9d1cd;background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;padding:0;user-select:none;transition:all .15s}
+  .vas input:checked + label{background:var(--green);border-color:var(--green);color:#fff;transform:scale(1.22);
+    box-shadow:0 3px 10px rgba(52,163,130,.35)}
+  .vas-legend{display:grid;grid-template-columns:repeat(11,1fr);font-size:14px;color:var(--muted)}
+  .vas-legend span{justify-self:center;white-space:nowrap}
+  .vas-legend span:nth-child(1){grid-column:1} .vas-legend span:nth-child(2){grid-column:6} .vas-legend span:nth-child(3){grid-column:11}
+  .vas-val{text-align:center;font-size:15px;color:var(--green-d);font-weight:700;min-height:24px;margin-top:8px}
+  .sep{border:none;border-top:1px dashed var(--line);margin:22px 0 18px}
   .legend{font-size:14px;color:var(--orange-d);background:var(--orange-t);border-radius:10px;padding:6px 10px;margin:8px 0}
   .hidden{display:none!important}
   .done{text-align:center}
@@ -148,6 +163,12 @@
 
   <section class="card step hidden" data-step="3">
     <span class="step-tag">問卷</span>
+    <h2>聲音品質自評</h2>
+    <p class="vas-q">請您為自己的聲音品質打分數（0–10 分）</p>
+    <div class="vas" id="vas"></div>
+    <div class="vas-legend"><span>最差</span><span>普通</span><span>最好</span></div>
+    <div class="vas-val" id="vasVal"></div>
+    <hr class="sep">
     <h2>10項嗓音障礙指標（VHI-10）</h2>
     <p class="hint">請您依據個人<b>「現在」</b>的狀況勾選。</p>
     <div class="legend">0 從來沒有　1 很少　2 有時候　3 經常　4 總是如此</div>
@@ -206,7 +227,7 @@ const SCALE = ['從來沒有','很少','有時候','經常','總是如此'];
   }
 })();
 
-const state = { step: 0, rec: {}, vhi: Array(10).fill(null), submissionId: null, uploaded: {} };
+const state = { step: 0, rec: {}, vas: null, vhi: Array(10).fill(null), submissionId: null, uploaded: {} };
 const $ = s => document.querySelector(s);
 
 const IN_GAS = !!(window.google && google.script && google.script.run);
@@ -339,10 +360,18 @@ $('#vhi').innerHTML = VHI_ITEMS.map((q, i) =>
     '<input type="radio" name="q' + i + '" id="q' + i + '_' + v + '" value="' + v + '">' +
     '<label for="q' + i + '_' + v + '"><b>' + v + '</b>' + s + '</label>').join('') +
   '</div></div>').join('');
+$('#vas').innerHTML = Array.from({length: 11}, (_, v) =>
+  '<input type="radio" name="vas" id="vas' + v + '" value="' + v + '"><label for="vas' + v + '">' + v + '</label>').join('');
+function checkSubmit(){ $('#submitBtn').disabled = state.vas === null || state.vhi.some(v => v === null); }
+$('#vas').addEventListener('change', e => {
+  state.vas = +e.target.value;
+  $('#vasVal').textContent = '您的評分：' + state.vas + ' 分';
+  checkSubmit();
+});
 $('#vhi').addEventListener('change', e => {
   const m = e.target.name.match(/^q(\d+)$/);
   if (m) state.vhi[+m[1]] = +e.target.value;
-  $('#submitBtn').disabled = state.vhi.some(v => v === null);
+  checkSubmit();
 });
 
 function blobToBase64(blob){
@@ -397,7 +426,7 @@ async function submitAll(){
     setUp(90, '送出問卷…');
     await post({
       action: 'form', submissionId: state.submissionId, chartNo,
-      vhi: state.vhi,
+      vas: state.vas, vhi: state.vhi,
       audio: ['A','B'].reduce((o,t) => (o[t] = {
         fileId: state.uploaded[t].fileId, url: state.uploaded[t].url,
         duration: state.rec[t].duration, sampleRate: state.rec[t].sampleRate, flags: state.rec[t].flags
